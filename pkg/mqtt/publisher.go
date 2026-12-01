@@ -64,7 +64,7 @@ func (this *Publisher) Publish(topic string, msg string) (err error) {
 	}
 
 	token := this.client.Publish(topic, this.qos, false, msg)
-		log.Logger.Debug("publish mqtt", "topic", topic, "message", msg)
+	log.Logger.Debug("publish mqtt", "topic", topic, "message", msg)
 	if token.Wait() && token.Error() != nil {
 		return token.Error()
 	}
