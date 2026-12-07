@@ -40,7 +40,11 @@ func (this *Controller) handleMqttNotificationUpdate(userId string, notification
 		go func() {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			publisher, err := mqtt.NewExternalPublisher(ctx, broker.Address, broker.User, broker.Password, this.config.MqttClientPrefix+uuid.NewString(),
+			newPublisher := mqtt.NewExternalPublisher
+			if this.config.MqttUserBrokerAllowInternal {
+				newPublisher = mqtt.NewPublisher
+			}
+			publisher, err := newPublisher(ctx, broker.Address, broker.User, broker.Password, this.config.MqttClientPrefix+uuid.NewString(),
 				broker.Qos)
 			if err != nil {
 				log.Logger.Error("unable to create mqtt publisher", "broker_id", broker.Id, attributes.ErrorKey, err)

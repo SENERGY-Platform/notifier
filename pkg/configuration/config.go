@@ -47,6 +47,9 @@ type Config struct {
 	PlatformMqttQos               uint8  `json:"platform_mqtt_qos"`
 	PlatformMqttBasetopic         string `json:"platform_mqtt_basetopic"`
 	MqttClientPrefix              string `json:"mqtt_client_prefix"`
+	// Lets brokers that users configure resolve to internal addresses. Only for
+	// tests and local runs, where the broker is a container on localhost.
+	MqttUserBrokerAllowInternal bool `json:"mqtt_user_broker_allow_internal"`
 
 	KeycloakUrl          string `json:"keycloak_url"`
 	KeycloakRealm        string `json:"keycloak_realm"`

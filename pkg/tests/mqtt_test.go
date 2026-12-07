@@ -41,6 +41,8 @@ func TestMQTT(t *testing.T) {
 		t.Error(err)
 		return
 	}
+	// The users' brokers in this test are the container on localhost.
+	conf.MqttUserBrokerAllowInternal = true
 
 	err = pkg.Start(ctx, wg, conf)
 	if err != nil {
