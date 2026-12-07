@@ -31,7 +31,18 @@ type Publisher struct {
 	qos    byte
 }
 
+// NewPublisher connects to a broker that the platform configures.
 func NewPublisher(ctx context.Context, broker string, user string, pw string, client string, qos uint8) (mqtt *Publisher, err error) {
+	return newPublisher(ctx, broker, user, pw, client, qos, false)
+}
+
+// NewExternalPublisher connects to a broker that a user configures. It refuses
+// brokers that resolve to an internal address.
+func NewExternalPublisher(ctx context.Context, broker string, user string, pw string, client string, qos uint8) (mqtt *Publisher, err error) {
+	return newPublisher(ctx, broker, user, pw, client, qos, true)
+}
+
+func newPublisher(ctx context.Context, broker string, user string, pw string, client string, qos uint8, externalOnly bool) (mqtt *Publisher, err error) {
 	if strings.Index(broker, ":") == -1 {
 		broker += ":1883"
 	}
@@ -43,6 +54,9 @@ func NewPublisher(ctx context.Context, broker string, user string, pw string, cl
 		SetCleanSession(true).
 		SetClientID(client).
 		AddBroker(broker)
+	if externalOnly {
+		options.SetCustomOpenConnectionFn(openExternalConnection)
+	}
 
 	mqtt.client = paho.NewClient(options)
 	if token := mqtt.client.Connect(); token.Wait() && token.Error() != nil {
